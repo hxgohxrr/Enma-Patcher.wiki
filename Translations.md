@@ -53,8 +53,7 @@
         <string name="join_discord">Rejoindre le Discord</string>
         <string name="language">Langue</string>
         <string name="language_system">Système</string>
-        <string name="language_es">Español</string>
-        <string name="language_en">English</string>
+        <string name="language_local">Español</string>
         <string name="step_download_config">Téléchargement de la config</string>
         <string name="step_download_config_desc">enmapatcher.cfg.json depuis GitHub</string>
         <string name="step_download_patches">Téléchargement des patchs</string>
@@ -65,25 +64,6 @@
         <string name="step_sign_apk">Signature de l'APK</string>
         <string name="step_sign_apk_desc">Signature JAR v1</string>
     </resources>
-    ```
-  </Step>
-
-  <Step title="Add the language to the picker">
-    Edit `SettingsScreen.kt` to expose the new option in the language segmented button:
-
-    ```kotlin
-    val languageOptions = listOf(
-        "" to R.string.language_system,
-        "es" to R.string.language_es,
-        "en" to R.string.language_en,
-        "fr" to R.string.language_fr,   // add this
-    )
-    ```
-
-    Add the label string to **every** `strings.xml` file:
-
-    ```xml
-    <string name="language_fr">Français</string>
     ```
   </Step>
 
@@ -108,5 +88,4 @@ Some strings contain format arguments. Preserve them exactly in translations.
   Do not translate `app_name`. Keep it as `EnmaPatcher` in all languages.
 </Warning>
 
-- `language_es` and `language_en` should stay in their native script (`Español`, `English`) in all translations, so the picker remains readable regardless of the active language.
 - If a string is missing from a language file, Android automatically falls back to the default (Spanish).
