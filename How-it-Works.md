@@ -5,52 +5,64 @@ EnmaPatcher patches the game by replacing files inside the installed APK. The en
 ## Pipeline
 
 <Steps>
-  <Step title="App detection">
-    On startup, EnmaPatcher checks whether `jp.co.level5.yws1` is installed using Android PackageManager. If not found, the Patch button is disabled.
+  <Step title="Target selection">
+    The target app is auto-detected from Settings, or picked manually from the installed apps list on the main screen.
   </Step>
-  <Step title="Remote config fetch">
-    The app downloads `enmapatcher.cfg.json` from the configured GitHub repository. If it exists, the `appName` field is read and shown in the main screen. All other fields are ignored.
+  <Step title="Blocklist check">
+    A remote `policy.json` raw file is fetched and checked against every mod (banned repos, paths, words), plus a built-in banned-word list. Blocked mods abort the patch with a clear error.
   </Step>
-  <Step title="Patch file download">
-    Every file in the repository tree is downloaded. Each file path in the repo corresponds to an internal path inside the APK.
+  <Step title="Mod download">
+    Each enabled mod is downloaded in order: GitHub repos file-by-file over raw (concurrent, with retry and progress), falling back to zipball; local mods are read from their `.zip`. `include`/`exclude` filters from `enmapatcher.cfg.json` are applied while downloading.
+  </Step>
+  <Step title="Validation">
+    Mods not targeting Android are skipped. Cross-mod conflicts (`uncompatible_mods`) and blocked game versions (`uncompatible_versions`) abort the patch.
   </Step>
   <Step title="APK location">
-    EnmaPatcher finds the installed game APK via PackageManager. It first checks split APKs for an asset pack, then falls back to the base APK.
+    The installed target APK (plus split APKs and asset packs) is located via PackageManager.
+  </Step>
+  <Step title="Smali compilation">
+    `smali/` patches from any mod are compiled to DEX and merged into the matching `classesN.dex`.
   </Step>
   <Step title="Patch application">
-    The app opens the APK as a ZIP file and writes a new APK. For each entry, if a downloaded patch file matches that path, the patch file is used instead of the original. New files not in the original APK are appended at the end.
+    The APK is rewritten as ZIP: matching entries are replaced (top-priority mod wins), new files are appended, splits are merged, and the launcher label is patched with the configured app name.
   </Step>
   <Step title="APK signing">
-    The patched APK is signed using v1 JAR signing (JAR Manifest + PKCS7 signature). A keypair is generated automatically on first run and stored in the app's private files directory. The same keypair is reused on subsequent patches.
+    The result is signed with APK Signature Scheme v2 using a keypair generated on first run and stored in the app's private files.
   </Step>
   <Step title="Output">
-    The signed APK is saved to the app cache. Tap **Install APK **to launch the system installer, or **Share APK** to send it to another app.
+    The signed APK is saved to the app's external files. Tap **Install APK** to launch the system installer, or **Share APK** to send it elsewhere.
   </Step>
 </Steps>
 
 ## Data flow
 
 ```
-GitHub repo
-    ├── enmapatcher.cfg.json   (optional — appName only)
-    └── patch files            (downloaded by path)
+GitHub repo / local .zip (per mod, top = highest priority)
+    +-- enmapatcher.cfg.json   (metadata, filters, compat)
+    +-- patch files            (downloaded by path)
             |
             v
     EnmaPatcherEngine
             |
-            ├── locates installed APK via PackageManager
-            ├── merges patch files into APK (ZIP replace)
-            ├── patches app name in resources.arsc (if appName set)
-            └── signs with v1 JAR signature
+            +-- blocklist check (remote policy + built-in words)
+            +-- download + include/exclude filter
+            +-- platform gate, conflict + version validation
+            +-- locate installed APK via PackageManager
+            +-- compile smali/ to DEX
+            +-- merge files into APK (ZIP replace, priority order)
+            +-- patch app name in resources.arsc
+            +-- sign with APK Signature Scheme v2
             |
             v
-    Output APK  →  system installer / share
+    Output APK  ->  system installer / share
 ```
 
 ## Permissions
 
 | Permission | Reason |
 |---|---|
-| `INTERNET` | Download patch files and config from GitHub |
-| `QUERY_ALL_PACKAGES` | Detect whether the game is installed |
+| `INTERNET` | Download mods, configs and blocklist from GitHub |
+| `QUERY_ALL_PACKAGES` | Detect the game and list installed apps |
 | `REQUEST_INSTALL_PACKAGES` | Launch the APK installer |
+| `MANAGE_EXTERNAL_STORAGE` | Read external saves and patch files |
+| `READ_EXTERNAL_STORAGE` (≤32) | Pick local files on older Android |
