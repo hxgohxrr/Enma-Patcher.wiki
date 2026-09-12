@@ -21,6 +21,14 @@ Custom launcher name for the patched APK. Empty = use the top mod's `appName`. T
 
 Raw GitHub file with banned repos and words, checked on every patch. See [Security](Security).
 
+### GitHub token [1.4 Only]
+
+Optional personal token used only for downloading. Raises GitHub rate limits from 60 to 5000 requests per hour — recommended if you hit `TreeListFailed:403`.
+
+### Crash logs [1.4 Only]
+
+If the app ever dies, the next launch shows a crash screen with the log ready to share, plus a pending-log banner on the main screen. Every failed patch also writes a `patch_*.log` with steps and settings summary. Logs live in app external files under `crashlogs/` (max 20, oldest pruned).
+
 ### Auto install
 
 Launch the system installer automatically when patching finishes.

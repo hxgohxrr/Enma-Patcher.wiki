@@ -111,6 +111,36 @@ Trailing commas in JSON are supported.
   License name, e.g. `"MIT License"`. Shown as a badge on the mod card.
 </ParamField>
 
+## IPS patches [1.4 Only]
+
+Place Lunar IPS files under a top-level `patches/` folder. The sub-path mirrors the target, minus the `.ips` suffix:
+
+```
+your-repo/
+    patches/
+        assets/data/values.bin.ips   # patches assets/data/values.bin
+```
+
+Patches apply after full-file replacements, bottom mod first so the top mod wins overlaps. Out-of-range patches are skipped. `patches/` itself is never merged into the APK.
+
+## Linked sub-mods [1.4 Only]
+
+A `mods/mods.json` file can pull other repos as sub-mods, placed right below the parent (the parent keeps priority):
+
+```json
+{ "mods": ["owner/repo@branch", { "repo": "owner/other", "branch": "main" }] }
+```
+
+A bare array works too. Cycles are skipped, depth is limited to one level.
+
+## Ignored mods [1.4 Only]
+
+A file named `enmaignore` anywhere in the mod blocks it: patching aborts with `ModIgnored` instead of using it.
+
+## 3DS and Switch mods [1.4 Only]
+
+Mods made for [Viola](https://github.com/SuperTavor/Viola) and [YWML](https://github.com/SuperTavor/YWML) layouts are detected by content (`luma/`, `titles/`, `00040000*`, `.3dsx`/`.cia` for 3DS; `atmosphere/`, `contents/`, `0100*`, `.nsp`/`.xci` for Switch) and badged **3DS** / **Switch**. If they ship an `enmapatcher.cfg.json`, it is honored like any other mod.
+
 ## Adding the repo in the app
 
 Add the mod in **Settings → Mods** with the **Add repo** button:

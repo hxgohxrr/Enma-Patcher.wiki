@@ -10,7 +10,7 @@ Large repos download thousands of files with a live counter per mod. If it barel
 
 ## 401 Unauthorized when building
 
-Your GitHub token is missing, expired, or lacks `read:packages`. Refresh it in `~/.gradle/gradle.properties` (`gpr.user` / `gpr.key`). The `revanced-patcher` dependency is only resolved at build time and is not used by the app code.
+No longer applies: the unused `revanced-patcher` dependency was removed, so no GitHub token is needed to build. If you still see 401s, run `git pull` — your checkout predates the fix.
 
 ## Install is blocked
 
@@ -19,7 +19,7 @@ Your GitHub token is missing, expired, or lacks `read:packages`. Refresh it in `
 
 ## Patch aborts with a policy error
 
-`BlockedRepo` / `BlockedPath` / `BlockedWord` come from the remote blocklist or the built-in word list — the mod is not allowed. `ModConflict` / `GameVersionBlocked` come from the mod's own `uncompatible_mods` / `uncompatible_versions` — adjust the mod list.
+`BlockedRepo` / `BlockedPath` / `BlockedWord` come from the remote blocklist or the built-in word list — the mod is not allowed. `ModConflict` / `GameVersionBlocked` come from the mod's own `uncompatible_mods` / `uncompatible_versions` — adjust the mod list. `ModIgnored` [1.4 Only] means the mod ships an `enmaignore` file and can never be used — remove or disable it.
 
 ## No saves found
 
